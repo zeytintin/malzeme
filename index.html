@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alışveriş Listem</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 20px auto; padding: 10px; background-color: #f4f7f6; color: #333; }
+        h1 { text-align: center; color: #2c3e50; }
+        .category-block { background: white; padding: 15px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .category-title { font-weight: bold; font-size: 1.2em; color: #2980b9; margin-bottom: 10px; border-bottom: 2px solid #ecf0f1; padding-bottom: 5px; display: flex; justify-content: space-between; }
+        .product-row { display: flex; align-items: center; margin-bottom: 8px; gap: 8px; }
+        .product-name { flex-grow: 1; font-size: 1em; }
+        input[type="number"] { width: 60px; padding: 5px; border: 1px solid #ccc; border-radius: 4px; text-align: center; }
+        select { padding: 5px; border: 1px solid #ccc; border-radius: 4px; background: #fff; }
+        .btn { display: inline-block; width: 100%; padding: 12px; margin: 10px 0; font-size: 1em; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .btn-success { background-color: #2ecc71; color: white; }
+        .btn-success:hover { background-color: #27ae60; }
+        .btn-danger { background-color: #e74c3c; color: white; }
+        .btn-danger:hover { background-color: #c0392b; }
+        .btn-secondary { background-color: #34495e; color: white; margin-top: 5px; }
+        #result-area { width: 100%; height: 120px; margin-top: 15px; padding: 10px; border-radius: 6px; border: 1px solid #bdc3c7; box-sizing: border-box; font-size: 1em; }
+        .edit-mode { background-color: #fff3cd; border: 1px dashed #ffc107; }
+        .del-btn { background: none; border: none; color: #e74c3c; cursor: pointer; font-weight: bold; font-size: 1.1em; }
+        .add-box { display: flex; gap: 5px; margin-top: 10px; }
+        .add-box input, .add-box select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <h1>🛒 Alışveriş Listem</h1>
+
+    <div id="catalog"></div>
+
+    <button class="btn btn-success" onclick="generateList()">📋 LİSTEYİ HAZIRLA</button>
+    
+    <div id="result-container" style="display:none;">
+        <h3>WhatsApp için Hazır Liste:</h3>
+        <textarea id="result-area" readonly></textarea>
+        <button class="btn btn-secondary" onclick="copyToClipboard()">✂️ Metni Kopyala</button>
+    </div>
+
+    <button class="btn btn-danger" onclick="resetQuantities()">🔄 Miktarları Sıfırla</button>
+    <button class="btn btn-secondary" onclick="toggleEditMode()">⚙️ Kataloğu Düzenleme Modu</button>
+
+    <div id="admin-panel" style="display:none; margin-top: 20px; padding: 15px; background: #e2e8f0; border-radius: 8px;">
+        <h3>Yeni Öğe Ekle</h3>
+        <div class="add-box">
+            <input type="text" id="new-cat-name" style="flex-grow:1;" placeholder="Yeni kategori adı">
+            <button onclick="addCategory()">+ Kategori</button>
+        </div>
+        <hr>
+        <div class="add-box">
+            <select id="select-cat"></select>
+            <input type="text" id="new-prod-name" style="flex-grow:1;" placeholder="Ürün adı">
+            <button onclick="addProduct()">+ Ürün</button>
+        </div>
+    </div>
+
+<script>
+    // Початкові дані турецькою мовою
+    const defaultData = {
+        categories: [
+            { id: 1, name: "Sebze & Meyve", products: ["Domates", "Salatalık", "Muz", "Patates", "Soğan"] },
+            { id: 2, name: "Süt Ürünleri", products: ["Süt", "Peynir", "Yoğurt", "Tereyağı"] },
+            { id: 3, name: "Temel Gıda", products: ["Yulaf", "Şeker", "Kahve", "Ekmek", "Arpa Şehriye"] }
+        ],
+        units: ["adet", "kg", "gr", "litre", "paket"]
+    };
+
+    let data = JSON.parse(localStorage.getItem('myShoppingDataTR')) || defaultData;
+    let isEditMode = false;
+
+    function save() {
+        localStorage.setItem('myShoppingDataTR', JSON.stringify(data));
+    }
+
+    function render() {
+        const catalogDiv = document.getElementById('catalog');
+        const selectCat = document.getElementById('select-cat');
+        catalogDiv.innerHTML = '';
+        selectCat.innerHTML = '';
+
+        data.categories.forEach((cat, cIdx) => {
+            let opt = document.createElement('option');
+            opt.value = cIdx; opt.innerText = cat.name;
+            selectCat.appendChild(opt);
+
+            let catBlock = document.createElement('div');
+            catBlock.className = `category-block ${isEditMode ? 'edit-mode' : ''}`;
+            
+            catBlock.innerHTML = `
+                <div class="category-title">
+                    <span>${cat.name}</span>
+                    ${isEditMode ? `<button class="del-btn" onclick="deleteCategory(${cIdx})">🗑️</button>` : ''}
+                </div>
+            `;
+
+            cat.products.forEach((prod, pIdx) => {
+                let row = document.createElement('div');
+                row.className = 'product-row';
+                
+                let selectUnits = data.units.map(u => `<option value="${u}">${u}</option>`).join('');
+
+                row.innerHTML = `
+                    <span class="product-name">${prod}</span>
+                    <input type="number" min="0" step="any" placeholder="0" id="qty-${cIdx}-${pIdx}">
+                    <select id="unit-${cIdx}-${pIdx}">${selectUnits}</select>
+                    ${isEditMode ? `<button class="del-btn" onclick="deleteProduct(${cIdx}, ${pIdx})">❌</button>` : ''}
+                `;
+                catBlock.appendChild(row);
+            });
+            catalogDiv.appendChild(catBlock);
+        });
+    }
+
+    function generateList() {
+        let textResult = "";
+        data.categories.forEach((cat, cIdx) => {
+            cat.products.forEach((prod, pIdx) => {
+                let qtyInput = document.getElementById(`qty-${cIdx}-${pIdx}`);
+                let unitSelect = document.getElementById(`unit-${cIdx}-${pIdx}`);
+                
+                if (qtyInput && qtyInput.value.trim() !== "" && parseFloat(qtyInput.value) > 0) {
+                    textResult += `• ${prod} — ${qtyInput.value} ${unitSelect.value}\n`;
+                }
+            });
+        });
+
+        if(textResult === "") {
+            alert("Lütfen en az bir ürünün miktarını giriniz!");
+            return;
+        }
+
+        document.getElementById('result-area').value = textResult;
+        document.getElementById('result-container').style.display = 'block';
+        document.getElementById('result-area').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function copyToClipboard() {
+        let area = document.getElementById('result-area');
+        area.select();
+        area.setSelectionRange(0, 99999);
+        navigator.clipboard.writeText(area.value);
+        alert("Liste kopyalandı! WhatsApp'a yapıştırabilirsiniz.");
+    }
+
+    function resetQuantities() {
+        data.categories.forEach((cat, cIdx) => {
+            cat.products.forEach((prod, pIdx) => {
+                let qtyInput = document.getElementById(`qty-${cIdx}-${pIdx}`);
+                if (qtyInput) qtyInput.value = "";
+            });
+        });
+        document.getElementById('result-container').style.display = 'none';
+    }
+
+    function toggleEditMode() {
+        isEditMode = !isEditMode;
+        document.getElementById('admin-panel').style.display = isEditMode ? 'block' : 'none';
+        render();
+    }
+
+    function addCategory() {
+        let name = document.getElementById('new-cat-name').value.trim();
+        if(name) {
+            data.categories.push({ id: Date.now(), name: name, products: [] });
+            document.getElementById('new-cat-name').value = '';
+            save(); render();
+        }
+    }
+
+    function addProduct() {
+        let catIdx = document.getElementById('select-cat').value;
+        let name = document.getElementById('new-prod-name').value.trim();
+        if(name && catIdx !== "") {
+            data.categories[catIdx].products.push(name);
+            document.getElementById('new-prod-name').value = '';
+            save(); render();
+        }
+    }
+
+    function deleteCategory(cIdx) {
+        if(confirm(`"${data.categories[cIdx].name}" kategorisini ve içindeki tüm ürünleri silmek istediğinize emin misiniz?`)) {
+            data.categories.splice(cIdx, 1);
+            save(); render();
+        }
+    }
+
+    function deleteProduct(cIdx, pIdx) {
+        data.categories[cIdx].products.splice(pIdx, 1);
+        save(); render();
+    }
+
+    render();
+</script>
+</body>
+</html>
