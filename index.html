@@ -19,7 +19,7 @@
         .btn-danger { background-color: #e74c3c; color: white; }
         .btn-danger:hover { background-color: #c0392b; }
         .btn-secondary { background-color: #34495e; color: white; margin-top: 5px; }
-        #result-area { width: 100%; height: 120px; margin-top: 15px; padding: 10px; border-radius: 6px; border: 1px solid #bdc3c7; box-sizing: border-box; font-size: 1em; }
+        #result-area { width: 100%; height: 150px; margin-top: 15px; padding: 10px; border-radius: 6px; border: 1px solid #bdc3c7; box-sizing: border-box; font-size: 1em; }
         .edit-mode { background-color: #fff3cd; border: 1px dashed #ffc107; }
         .del-btn { background: none; border: none; color: #e74c3c; cursor: pointer; font-weight: bold; font-size: 1.1em; }
         .add-box { display: flex; gap: 5px; margin-top: 10px; }
@@ -58,21 +58,31 @@
     </div>
 
 <script>
-    // Початкові дані турецькою мовою
     const defaultData = {
         categories: [
-            { id: 1, name: "Sebze & Meyve", products: ["Domates", "Salatalık", "Muz", "Patates", "Soğan"] },
-            { id: 2, name: "Süt Ürünleri", products: ["Süt", "Peynir", "Yoğurt", "Tereyağı"] },
-            { id: 3, name: "Temel Gıda", products: ["Yulaf", "Şeker", "Kahve", "Ekmek", "Arpa Şehriye"] }
+            { id: 1, name: "Taze Yeşillikler & Otlar", products: ["Rozmarin taze", "Marul salata", "Taze kekik", "Eisberg salata", "Fesleğen yeşil", "Fesleğen mavi", "Taze nane", "Frize salatası", "Ridiço", "Maydanoz", "Roka", "Yeşil soğan", "Ispanak", "Soğan schnittlauch", "Deniz börülcesi", "Dereotu", "Mor salata", "Yeşil salata"] },
+            { id: 2, name: "Taze Sebzeler", products: ["Çeri domates", "Çarston biber", "Sarı top biber", "Kırmızı top biber", "Kırmızı kapi biber", "Yeşil dolmalık biber", "Taze çili biber", "Sivri biber", "Salatalık", "Kabak", "Bal Kabağı", "Havuç", "Patlıcan", "Kemer patlıcan", "Brokoli", "Karnabahar", "Turp", "Beyaz Daikon", "Kereviz kökü", "Kereviz sapı", "Kuru soğan", "Mor soğan", "Beyaz soğan", "Arpacık soğan", "Sarımsak", "Sarımsak soyulmuş", "Patates", "Baby patates", "Pancar", "Pancar haşlanmış", "Mantar şampinyon", "Taze fasülye", "Çalı fasülye", "Beyaz lahana", "Kırmızı lahana", "Domates"] },
+            { id: 3, name: "Taze Meyveler", products: ["Avokado", "Limon", "Lime", "Zencefil", "Portakal", "Mandalina", "Muz", "Trabzon hurması", "Fizalis", "Karpuz", "Kavun", "Elma yeşil", "Elma kırmızı", "Ayva", "Ejder Meyvesi", "Kiwi", "Çilek", "Yaban mersin", "Frenk üzümü", "Üzüm siyah", "Üzüm beyaz", "Nar"] },
+            { id: 4, name: "Et, Şarküteri & Yumurta", products: ["Pastırma", "Sucuk", "Yumurta sarısı 1l", "Yumurta"] },
+            { id: 5, name: "Balık & Deniz Ürünleri", products: ["Çupra", "Levrek", "Somon tüm", "Somon file", "Karides Jumbo", "Küçük Karıdes", "Kalamar Halka"] },
+            { id: 6, name: "Süt Ürünleri & Peynirler", products: ["Tulum peynir Peynoş", "Ezine Peynir", "Koyun Peynir", "Beyaz Peynir", "Kaşar rendelenmiş", "Gauda", "Çeder", "Maskarpone", "Filadelfia peynir", "Mozarella suda baby", "Kaymak", "Tereyağı", "Süzme yoğurt", "Yoğurt çiftçi", "Koch krema 10%", "Krema 33%", "Süt 3,5"] },
+            { id: 7, name: "Unlu Mamüller & Soslar", products: ["Baklava yufkası", "Böreklik yufka", "Milföy", "Kadayif", "Maya Yaş", "Yunan pilaki", "Üzüm yaprağı", "Hardal", "Ketçap", "Mayonez", "Tahin", "Nar ekşisi", "Pekmez", "Soya sos Kikoman", "Balsamik sos", "Zeytin yağı", "Sıvı yağı", "Biber salçası", "Domates salçası"] },
+            { id: 8, name: "Bakliyat & Tahıllar", products: ["Un", "Mısır unu", "İrmik", "Galeta unu", "Panko Pane", "Mercimek", "Pirinç", "Bulgur ince", "Bulgur esmer", "Bulgur pilavlık", "Şehriye arpa", "Fusilli Makarna"] },
+            { id: 9, name: "Kuru Meyveler & Kuruyemiş", products: ["Ceviz", "Çam fıstığı", "Badem", "Badem yapragi", "Yer fıstığı", "Kaju fıstığı", "Fındık", "Fındık tozu", "Fıstık", "Fıstık tozu", "Hindistan cevizi tozu", "Kuru üzüm", "Kuru erik", "Kuru kayısı", "Kuş üzümü", "Kuru incir", "Kuru hurma dateln", "Bal"] },
+            { id: 10, name: "Baharatlar", products: ["Tuz", "Kaya tuzu", "Tarçin toz", "Tarçın çubuk", "Muskat tüm", "Çörek otu", "Susam", "Sumak", "Acı toz biber", "Tatlı toz biber", "Acı pul biber", "Tatlı pul biber", "Karabiber", "Beyaz biber", "Kimyon", "Yenibahar", "Kuru nane", "Kuru sarımsak", "Kuru soğan (baharat)", "Kekik (kuru)", "Sebze Vegeta", "Tavuk baharatı", "Demirglas toz", "Tavuk bulyon", "Et bulyon"] },
+            { id: 11, name: "Konserve & Turşular", products: ["Cim biber turşu", "Kuru domates yağda", "Sarımsak turşu", "Salatalık turşu", "Mısır konserve", "Haşlanmış fasülye tat", "Haşlanmış nohut", "Siyah zeytin", "Yeşil zeytin", "Dilimli siyah zeytin", "Dilimli yeşil zeytın", "Kuru Biber", "Kuru patlican"] },
+            { id: 12, name: "Tatlılar & Pasta Malzemeleri", products: ["Kabartma toz DrOetker", "Nişasta", "Vanilya", "Karbonat", "Şeker beyaz", "Şeker esmer", "Pudra şekeri", "Sakiz", "Beyaz çikolata", "Bitter çikolata", "Kakao", "Karamel topping", "Schoko topping", "Vanila topping"] },
+            { id: 13, name: "Dondurulmuş Ürünler", products: ["Prenses fasülye donmuş", "Karnabahar donmuş", "Brokoli donmuş", "Pommes donmuş", "Pommes elma dilim", "Dondurma Maraş"] },
+            { id: 14, name: "Dış Malzemeler (Teknik)", products: ["Folyo", "Stretç", "Eldiven", "Yağlı kâğıt"] }
         ],
-        units: ["adet", "kg", "gr", "litre", "paket"]
+        units: ["adet", "kg", "gr", "litre", "paket", "demet", "koli"]
     };
 
-    let data = JSON.parse(localStorage.getItem('myShoppingDataTR')) || defaultData;
+    let data = JSON.parse(localStorage.getItem('myShoppingDataTR_v2')) || defaultData;
     let isEditMode = false;
 
     function save() {
-        localStorage.setItem('myShoppingDataTR', JSON.stringify(data));
+        localStorage.setItem('myShoppingDataTR_v2', JSON.stringify(data));
     }
 
     function render() {
@@ -117,14 +127,22 @@
     function generateList() {
         let textResult = "";
         data.categories.forEach((cat, cIdx) => {
+            let catHasItems = false;
+            let catText = "";
+            
             cat.products.forEach((prod, pIdx) => {
                 let qtyInput = document.getElementById(`qty-${cIdx}-${pIdx}`);
                 let unitSelect = document.getElementById(`unit-${cIdx}-${pIdx}`);
                 
                 if (qtyInput && qtyInput.value.trim() !== "" && parseFloat(qtyInput.value) > 0) {
-                    textResult += `• ${prod} — ${qtyInput.value} ${unitSelect.value}\n`;
+                    catText += `• ${prod} — ${qtyInput.value} ${unitSelect.value}\n`;
+                    catHasItems = true;
                 }
             });
+            
+            if (catHasItems) {
+                textResult += `\n*[ ${cat.name} ]*\n` + catText;
+            }
         });
 
         if(textResult === "") {
@@ -132,7 +150,7 @@
             return;
         }
 
-        document.getElementById('result-area').value = textResult;
+        document.getElementById('result-area').value = textResult.trim();
         document.getElementById('result-container').style.display = 'block';
         document.getElementById('result-area').scrollIntoView({ behavior: 'smooth' });
     }
