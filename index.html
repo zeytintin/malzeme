@@ -78,11 +78,11 @@
         units: ["adet", "kg", "gr", "litre", "paket", "demet", "koli"]
     };
 
-    let data = JSON.parse(localStorage.getItem('myShoppingDataTR_v2')) || defaultData;
+    let data = JSON.parse(localStorage.getItem('myShoppingDataTR_v3')) || defaultData;
     let isEditMode = false;
 
     function save() {
-        localStorage.setItem('myShoppingDataTR_v2', JSON.stringify(data));
+        localStorage.setItem('myShoppingDataTR_v3', JSON.stringify(data));
     }
 
     function render() {
@@ -127,22 +127,14 @@
     function generateList() {
         let textResult = "";
         data.categories.forEach((cat, cIdx) => {
-            let catHasItems = false;
-            let catText = "";
-            
             cat.products.forEach((prod, pIdx) => {
                 let qtyInput = document.getElementById(`qty-${cIdx}-${pIdx}`);
                 let unitSelect = document.getElementById(`unit-${cIdx}-${pIdx}`);
                 
                 if (qtyInput && qtyInput.value.trim() !== "" && parseFloat(qtyInput.value) > 0) {
-                    catText += `• ${prod} — ${qtyInput.value} ${unitSelect.value}\n`;
-                    catHasItems = true;
+                    textResult += `• ${prod} — ${qtyInput.value} ${unitSelect.value}\n`;
                 }
             });
-            
-            if (catHasItems) {
-                textResult += `\n*[ ${cat.name} ]*\n` + catText;
-            }
         });
 
         if(textResult === "") {
