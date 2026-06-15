@@ -75,14 +75,14 @@
             { id: 13, name: "Dondurulmuş Ürünler", products: ["Prenses fasülye donmuş", "Karnabahar donmuş", "Brokoli donmuş", "Pommes donmuş", "Pommes elma dilim", "Dondurma Maraş"] },
             { id: 14, name: "Dış Malzemeler (Teknik)", products: ["Folyo", "Stretç", "Eldiven", "Yağlı kâğıt"] }
         ],
-        units: ["adet", "kg", "gr", "litre", "paket", "demet", "koli"]
+        units: ["adet", "kg", "gr", "litre", "paket", "demet", "koli", "çuval", "kasa"]
     };
 
-    let data = JSON.parse(localStorage.getItem('myShoppingDataTR_v3')) || defaultData;
+    let data = JSON.parse(localStorage.getItem('myShoppingDataTR_v4')) || defaultData;
     let isEditMode = false;
 
     function save() {
-        localStorage.setItem('myShoppingDataTR_v3', JSON.stringify(data));
+        localStorage.setItem('myShoppingDataTR_v4', JSON.stringify(data));
     }
 
     function render() {
