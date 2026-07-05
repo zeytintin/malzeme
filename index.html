@@ -61,7 +61,7 @@
     const defaultData = {
         categories: [
             { id: 1, name: "Taze Yeşillikler & Otlar", products: ["Rozmarin taze", "Marul salata", "Taze kekik", "Eisberg salata", "Fesleğen yeşil", "Fesleğen mavi", "Taze nane", "Frize salatası", "Ridiço", "Maydanoz", "Roka", "Yeşil soğan", "Ispanak", "Soğan schnittlauch", "Deniz börülcesi", "Dereotu", "Mor salata", "Yeşil salata"] },
-            { id: 2, name: "Taze Sebzeler", products: ["Çeri domates", "Çarston biber", "Sarı top biber", "Kırmızı top biber", "Kırmızı kapi biber", "Yeşil dolmalık biber", "Taze çili biber", "Sivri biber", "Salatalık", "Kabak", "Bal Kabağı", "Havuç", "Patlıcan", "Kemer patlıcan", "Brokoli", "Karnabahar", "Turp", "Beyaz Daikon", "Kereviz kökü", "Kereviz sapı", "Kuru soğan", "Mor soğan", "Beyaz soğan", "Arpacık soğan", "Sarımsak", "Sarımsak soyulmuş", "Patates", "Baby patates", "Pancar", "Pancar haşlanmış", "Mantar şampinyon", "Taze fasülye", "Çalı fasülye", "Beyaz lahana", "Kırmızı lahana", "Domates"] },
+            { id: 2, name: "Taze Sebzeler", products: ["Çeri domates", "Çarston biber", "Sarı top biber", "Kırmızı top biber", "Kırmızı kapi biber", "Yeşil dolmalık biber", "Taze çili biber", "Sivri biber", "Salatalık", "Kabak", "Bal Kabağı", "Havuç", "Patlıcan", "Kemer patlıcan", "Brokoli", "Karnabahar", "Turp", "Beyaz Daikon", "Kereviz kökü", "Kereviz sapı", "Kuru soğan", "Mor soğan", "Beyaz soğan", "Arpacık soğan", "Sarımsak", "Sarımsak soyulmuş", "Patates", "Baby patates", "Pancar", "Pancar haшlanmış", "Mantar şampinyon", "Taze fasülye", "Çalı fasülye", "Beyaz lahana", "Kırmızı lahana", "Domates"] },
             { id: 3, name: "Taze Meyveler", products: ["Avokado", "Limon", "Lime", "Zencefil", "Portakal", "Mandalina", "Muz", "Trabzon hurması", "Fizalis", "Karpuz", "Kavun", "Elma yeşil", "Elma kırmızı", "Ayva", "Ejder Meyvesi", "Kiwi", "Çilek", "Yaban mersin", "Frenk üzümü", "Üzüm siyah", "Üzüm beyaz", "Nar"] },
             { id: 4, name: "Et, Şarküteri & Yumurta", products: ["Pastırma", "Sucuk", "Yumurta sarısı 1l", "Yumurta"] },
             { id: 5, name: "Balık & Deniz Ürünleri", products: ["Çupra", "Levrek", "Somon tüm", "Somon file", "Karides Jumbo", "Küçük Karıdes", "Kalamar Halka"] },
@@ -78,11 +78,18 @@
         units: ["adet", "kg", "gr", "litre", "paket", "demet", "koli", "çuval", "kasa"]
     };
 
-    let data = JSON.parse(localStorage.getItem('myShoppingDataTR_v4')) || defaultData;
+    // Завантажуємо структуру каталогу
+    let data = JSON.parse(localStorage.getItem('myShoppingDataTR_v5')) || defaultData;
+    // Завантажуємо збережені кількості товарів
+    let savedQuantities = JSON.parse(localStorage.getItem('myShoppingQuantities_v5')) || {};
     let isEditMode = false;
 
     function save() {
-        localStorage.setItem('myShoppingDataTR_v4', JSON.stringify(data));
+        localStorage.setItem('myShoppingDataTR_v5', JSON.stringify(data));
+    }
+
+    function saveQuantities() {
+        localStorage.setItem('myShoppingQuantities_v5', JSON.stringify(savedQuantities));
     }
 
     function render() {
@@ -110,18 +117,43 @@
                 let row = document.createElement('div');
                 row.className = 'product-row';
                 
-                let selectUnits = data.units.map(u => `<option value="${u}">${u}</option>`).join('');
+                // Ключ для унікального збереження продукту
+                let itemKey = `${cat.name}_${prod}`;
+                let currentQty = savedQuantities[itemKey] ? savedQuantities[itemKey].qty : "";
+                let currentUnit = savedQuantities[itemKey] ? savedQuantities[itemKey].unit : data.units[0];
+
+                let selectUnits = data.units.map(u => {
+                    let selected = u === currentUnit ? 'selected' : '';
+                    return `<option value="${u}" ${selected}>${u}</option>`;
+                }).join('');
 
                 row.innerHTML = `
                     <span class="product-name">${prod}</span>
-                    <input type="number" min="0" step="any" placeholder="0" id="qty-${cIdx}-${pIdx}">
-                    <select id="unit-${cIdx}-${pIdx}">${selectUnits}</select>
+                    <input type="number" min="0" step="any" placeholder="0" id="qty-${cIdx}-${pIdx}" value="${currentQty}" oninput="updateItem(${cIdx}, ${pIdx}, '${cat.name}', '${prod}')">
+                    <select id="unit-${cIdx}-${pIdx}" onchange="updateItem(${cIdx}, ${pIdx}, '${cat.name}', '${prod}')">${selectUnits}</select>
                     ${isEditMode ? `<button class="del-btn" onclick="deleteProduct(${cIdx}, ${pIdx})">❌</button>` : ''}
                 `;
                 catBlock.appendChild(row);
             });
             catalogDiv.appendChild(catBlock);
         });
+    }
+
+    // Функція, яка спрацьовує при будь-якій зміні цифри чи міри і одразу її зберігає
+    function updateItem(cIdx, pIdx, catName, prodName) {
+        let qtyInput = document.getElementById(`qty-${cIdx}-${pIdx}`);
+        let unitSelect = document.getElementById(`unit-${cIdx}-${pIdx}`);
+        let itemKey = `${catName}_${prodName}`;
+
+        if (qtyInput && qtyInput.value.trim() !== "" && parseFloat(qtyInput.value) > 0) {
+            savedQuantities[itemKey] = {
+                qty: qtyInput.value,
+                unit: unitSelect.value
+            };
+        } else {
+            delete savedQuantities[itemKey];
+        }
+        saveQuantities();
     }
 
     function generateList() {
@@ -156,13 +188,17 @@
     }
 
     function resetQuantities() {
-        data.categories.forEach((cat, cIdx) => {
-            cat.products.forEach((prod, pIdx) => {
-                let qtyInput = document.getElementById(`qty-${cIdx}-${pIdx}`);
-                if (qtyInput) qtyInput.value = "";
+        if(confirm("Tüm miktarları sıfırlamak istediğinize emin misiniz? (Впевнені, що хочете обнулити всі кількості?)")) {
+            savedQuantities = {};
+            saveQuantities();
+            data.categories.forEach((cat, cIdx) => {
+                cat.products.forEach((prod, pIdx) => {
+                    let qtyInput = document.getElementById(`qty-${cIdx}-${pIdx}`);
+                    if (qtyInput) qtyInput.value = "";
+                });
             });
-        });
-        document.getElementById('result-container').style.display = 'none';
+            document.getElementById('result-container').style.display = 'none';
+        }
     }
 
     function toggleEditMode() {
@@ -192,12 +228,20 @@
 
     function deleteCategory(cIdx) {
         if(confirm(`"${data.categories[cIdx].name}" kategorisini ve içindeki tüm ürünleri silmek istediğinize emin misiniz?`)) {
+            // Видаляємо також збережені кількості для товарів цієї категорії
+            data.categories[cIdx].products.forEach(prod => {
+                delete savedQuantities[`${data.categories[cIdx].name}_${prod}`];
+            });
+            saveQuantities();
             data.categories.splice(cIdx, 1);
             save(); render();
         }
     }
 
     function deleteProduct(cIdx, pIdx) {
+        let itemKey = `${data.categories[cIdx].name}_${data.categories[cIdx].products[pIdx]}`;
+        delete savedQuantities[itemKey];
+        saveQuantities();
         data.categories[cIdx].products.splice(pIdx, 1);
         save(); render();
     }
